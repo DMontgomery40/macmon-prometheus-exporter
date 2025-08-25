@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  macmon-exporter:
+    build: .
+    ports:
+      - "9101:9101"
+    environment:
+      - MACMON_EXPORTER_PORT=9101
+    restart: unless-stopped
+    # Note: This requires macOS with Apple Silicon and Docker Desktop
+    # macmon needs access to Apple Silicon hardware metrics
