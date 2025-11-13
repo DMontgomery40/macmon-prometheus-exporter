@@ -1,6 +1,6 @@
-# macmon Prometheus Exporter
+# macmon Exporter (Prometheus + JSON)
 
-Exports Apple Silicon Mac metrics to Prometheus for monitoring with Grafana using [macmon](https://github.com/vladkens/macmon).
+Exports Apple Silicon Mac metrics via Prometheus text and raw JSON using [macmon](https://github.com/vladkens/macmon).
 
 ## Quick Start
 
@@ -15,14 +15,23 @@ pip install prometheus_client
 python3 macmon_exporter.py
 ```
 
-### Docker
+### Docker (macOS-friendly)
+macmon is a macOS binary; Docker runs a Linux VM on macOS. To support containers, this exporter can read metrics from a JSON file produced by a tiny host helper.
+
+1) In one terminal, run the host JSON writer:
 ```bash
-docker-compose up -d
+./macmon-json-writer.sh  # requires macmon in PATH (/opt/homebrew/bin)
+```
+
+2) In another terminal:
+```bash
+docker compose up -d --build
 ```
 
 ## Usage
 
-- Metrics exposed on `http://localhost:9101/metrics`
+- Prometheus metrics: `http://localhost:9101/metrics`
+- Raw JSON (for tools like cosmotop): `http://localhost:9101/json`
 - Uses `macmon` CLI tool to collect Apple Silicon metrics
 - Provides comprehensive CPU, GPU, NPU/ANE, memory and temperature metrics
 - Requires macOS with Apple Silicon (M1/M2/M3/M4)
@@ -63,16 +72,26 @@ docker-compose up -d
 
 ## Configuration
 
-Set `MACMON_EXPORTER_PORT` environment variable to change the default port (9101).
+Environment variables:
+- `MACMON_EXPORTER_HOST` (default `0.0.0.0`)
+- `MACMON_EXPORTER_PORT` (default `9101`)
+- `MACMON_INPUT_SOURCE` (`macmon` or `file`; default `macmon`)
+- `MACMON_JSON_FILE` (path to JSON file when `file` mode)
+- `MACMON_SAMPLE_INTERVAL` (seconds; default `15`)
+- `MACMON_CMD` (macmon binary; default `macmon`)
+
+Host JSON writer env:
+- `MACMON_BIN` (default `macmon`)
+- `MACMON_JSON_PATH` (default `./macmon.json`)
+- `MACMON_INTERVAL` (default `5`)
 
 ## Features
 
-- **Real Apple Silicon metrics**: Direct access to M-series CPU, GPU, and Neural Engine data
-- **No sudo required**: Runs without administrator privileges
-- **Comprehensive monitoring**: CPU (P/E cores), GPU, ANE, memory, temperature, power
-- **Prometheus compatible**: Standard Prometheus metrics format
-- **Docker support**: Easy containerized deployment
-- **Health monitoring**: Built-in health check endpoint
+- Prometheus at `/metrics` and raw JSON at `/json`
+- Apple Silicon metrics: CPU (P/E cores), GPU, ANE, memory, temperature, power
+- No sudo required
+- Docker support using file-based input
+- Health endpoint at `/health`
 
 ## Compatibility
 

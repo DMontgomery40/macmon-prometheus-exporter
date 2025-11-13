@@ -3,10 +3,15 @@ version: '3.8'
 services:
   macmon-exporter:
     build: .
+    container_name: macmon-exporter
     ports:
       - "9101:9101"
     environment:
+      - MACMON_EXPORTER_HOST=0.0.0.0
       - MACMON_EXPORTER_PORT=9101
+      - MACMON_INPUT_SOURCE=file
+      - MACMON_JSON_FILE=/data/macmon.json
+      - MACMON_SAMPLE_INTERVAL=5
+    volumes:
+      - ./macmon.json:/data/macmon.json:ro
     restart: unless-stopped
-    # Note: This requires macOS with Apple Silicon and Docker Desktop
-    # macmon needs access to Apple Silicon hardware metrics
